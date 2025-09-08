@@ -77,8 +77,8 @@ if ($MergeFiles) {
 
             $mergedContent += "---"
             $mergedContent += 'source_file: "' + $pdfFile.FullName + '"'
-            $mergedContent += 'source_creation_time: "' + $fileInfo.CreationTime + '"'
-            $mergedContent += 'source_last_write_time: "' + $fileInfo.LastWriteTime + '"'
+            $mergedContent += 'source_creation_time: "' + $fileInfo.CreationTimeUtc + '"'
+            $mergedContent += 'source_last_write_time: "' + $fileInfo.LastWriteTimeUtc + '"'
             $mergedContent += "source_size_bytes: $($fileInfo.Length)"
             $mergedContent += "---"
             $mergedContent += ""
