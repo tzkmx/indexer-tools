@@ -76,9 +76,9 @@ if ($MergeFiles) {
             $fileInfo = Get-Item -Path $pdfFile.FullName
 
             $mergedContent += "---"
-            $mergedContent += "source_file: $($pdfFile.FullName)"
-            $mergedContent += "source_creation_time: $($fileInfo.CreationTime)"
-            $mergedContent += "source_last_write_time: $($fileInfo.LastWriteTime)"
+            $mergedContent += 'source_file: "' + $pdfFile.FullName + '"'
+            $mergedContent += 'source_creation_time: "' + $fileInfo.CreationTime + '"'
+            $mergedContent += 'source_last_write_time: "' + $fileInfo.LastWriteTime + '"'
             $mergedContent += "source_size_bytes: $($fileInfo.Length)"
             $mergedContent += "---"
             $mergedContent += ""
@@ -90,8 +90,8 @@ if ($MergeFiles) {
             $logContent += "[SUCCESS] Processed $($pdfFile.FullName)"
         }
         catch {
-            Write-Error "Error processing file $($pdfFile.FullName): $_"
-            $logContent += "[ERROR] Failed to process $($pdfFile.FullName): $_"
+            Write-Error "Error processing file $($pdfFile.FullName): $_ "
+            $logContent += "[ERROR] Failed to process $($pdfFile.FullName): $_ "
         }
     }
 
@@ -112,9 +112,9 @@ if ($MergeFiles) {
 
             if ($Format -eq 'md') {
                 $fileContent += "---"
-                $fileContent += "source_file: $($pdfFile.FullName)"
-                $fileContent += "source_creation_time: $($fileInfo.CreationTime)"
-                $fileContent += "source_last_write_time: $($fileInfo.LastWriteTime)"
+                $fileContent += 'source_file: "' + $pdfFile.FullName + '"'
+                $fileContent += 'source_creation_time: "' + $fileInfo.CreationTime + '"'
+                $fileContent += 'source_last_write_time: "' + $fileInfo.LastWriteTime + '"'
                 $fileContent += "source_size_bytes: $($fileInfo.Length)"
                 $fileContent += "---"
                 $fileContent += ""
@@ -126,8 +126,8 @@ if ($MergeFiles) {
             $logContent += "[SUCCESS] Converted $($pdfFile.FullName) to $outputFilePath"
         }
         catch {
-            Write-Error "Error processing file $($pdfFile.FullName): $_"
-            $logContent += "[ERROR] Failed to process $($pdfFile.FullName): $_"
+            Write-Error "Error processing file $($pdfFile.FullName): $_ "
+            $logContent += "[ERROR] Failed to process $($pdfFile.FullName): $_ "
         }
     }
     Write-Output "Successfully processed $($pdfFiles.Count) files. See output in $OutputDirectory."
