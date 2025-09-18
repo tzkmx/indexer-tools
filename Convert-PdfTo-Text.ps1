@@ -7,6 +7,8 @@
     The path to the directory containing the PDF files.
 .PARAMETER OutputDirectory
     The directory where the converted files will be saved. Defaults to an 'output' subdirectory in the source path.
+.PARAMETER OutputToStdout
+    Rather than dumping to files, all output will be to the console.
 .PARAMETER MergeFiles
     If specified, merges the content of all PDF files into a single file.
 .PARAMETER MergedFileName
@@ -22,6 +24,8 @@
 .EXAMPLE
     PS C:\> .\Convert-PdfTo-Text.ps1 -Path "C:\path\to\documents" -OutputDirectory "C:\my\output" -Format txt
     Converts all PDFs to individual .txt files in the "C:\my\output" directory.
+.EXAMPLE
+    PS C:\> .\Convert-PdfTo-Text.ps1 -Path "Y:\2013-12-10 ESC 01245 Asamblea.pdf" -OutputToStdout
 #>
 [CmdletBinding()]
 
@@ -31,6 +35,9 @@ param (
 
     [Parameter(Mandatory=$false, Position=1)]
     [string]$OutputDirectory,
+
+    [Parameter(Mandatory=$false)]
+    [switch]$OutputToStdout,
 
     [Parameter(Mandatory=$false)]
     [switch]$MergeFiles,
@@ -54,7 +61,9 @@ if (-not $OutputDirectory) {
 }
 
 if (-not (Test-Path -Path $OutputDirectory)) {
-    New-Item -Path $OutputDirectory -ItemType Directory | Out-Null
+    if (-not $OutputToStdout) {
+        New-Item -Path $OutputDirectory -ItemType Directory | Out-Null
+    }
 }
 
 $logFilePath = Join-Path -Path $OutputDirectory -ChildPath 'conversion.log'
@@ -87,7 +96,9 @@ if ($MergeFiles) {
             $mergedContent += "--- END OF FILE: $($pdfFile.Name) ---"
             $mergedContent += ""
 
-            $logContent += "[SUCCESS] Processed $($pdfFile.FullName)"
+            if (-not $OutputToStdout) {
+                $logContent += "[SUCCESS] Processed $($pdfFile.FullName)"
+            }
         }
         catch {
             Write-Error "Error processing file $($pdfFile.FullName): $_ "
@@ -97,7 +108,9 @@ if ($MergeFiles) {
 
     Set-Content -Path $mergedFilePath -Value ($mergedContent | Out-String)
     $logContent += "All content merged into $mergedFilePath"
-    Write-Output "Successfully merged content from $($pdfFiles.Count) files into $mergedFilePath."
+    if (-not $OutputToStdout) {
+        Write-Output "Successfully merged content from $($pdfFiles.Count) files into $mergedFilePath."
+    }
 
 } else {
     foreach ($pdfFile in $pdfFiles) {
@@ -122,17 +135,31 @@ if ($MergeFiles) {
 
             $fileContent += $pdfText
 
-            Set-Content -Path $outputFilePath -Value ($fileContent | Out-String)
-            $logContent += "[SUCCESS] Converted $($pdfFile.FullName) to $outputFilePath"
+            if ($OutputToStdout) {
+                    # Volcar a stdout para piping o redirección
+                    $fileContent | Out-String | Write-Output
+            }
+            else {
+                # Comportamiento original: escribir a archivo
+                Set-Content -Path $outputFilePath -Value ($fileContent | Out-String) -Encoding UTF8
+            }
+
+            if (-not $OutputToStdout) {
+                $logContent += "[SUCCESS] Converted $($pdfFile.FullName) to $outputFilePath"
+            }
         }
         catch {
             Write-Error "Error processing file $($pdfFile.FullName): $_ "
             $logContent += "[ERROR] Failed to process $($pdfFile.FullName): $_ "
         }
     }
-    Write-Output "Successfully processed $($pdfFiles.Count) files. See output in $OutputDirectory."
+    if (-not $OutputToStdout) {
+        Write-Output "Successfully processed $($pdfFiles.Count) files. See output in $OutputDirectory."
+    }
 }
 
 # Write log file
-Set-Content -Path $logFilePath -Value ($logContent | Out-String)
-Write-Output "Conversion log written to $logFilePath"
+if (-not $OutputToStdout) {
+    Set-Content -Path $logFilePath -Value ($logContent | Out-String)
+    Write-Output "Conversion log written to $logFilePath"
+}
